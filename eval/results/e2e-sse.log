@@ -1,0 +1,29 @@
+data: {"id": "b26f48a6-7ee3-42db-ae12-9a00a552da55", "task_id": "cdf7717601c1", "seq": 1, "ts": 1796752939.3440213, "agent": "system", "kind": "task_created", "payload": {"description": "calc.py 里的 add(a, b) 返回了 a - b，导致 add(2, 3) 得到 -1。修复它，让 add 返回两数之和。", "llm_mode": "mock"}}
+
+data: {"id": "c430e605-5a10-42ab-8d7f-6b756a45934e", "task_id": "cdf7717601c1", "seq": 2, "ts": 1796752939.6713111, "agent": "supervisor", "kind": "decision", "payload": {"status": "created", "rounds": 0, "next": "planner"}}
+
+data: {"id": "a98e475d-3adf-480d-adc9-0d138200ddab", "task_id": "cdf7717601c1", "seq": 3, "ts": 1796752939.866393, "agent": "planner", "kind": "agent_start", "payload": {"description": "calc.py 里的 add(a, b) 返回了 a - b，导致 add(2, 3) 得到 -1。修复它，让 add 返回两数之和。"}}
+
+data: {"id": "5f4cd379-3c47-4a0a-b5d0-5a07faebed39", "task_id": "cdf7717601c1", "seq": 4, "ts": 1796752940.0638344, "agent": "planner", "kind": "agent_end", "payload": {"llm": "mock", "plan": [{"id": "inspect", "title": "Read the task and inspect the workdir files", "kind": "inspect", "files": ["calc.py", "test_calc.py"]}, {"id": "implement", "title": "Implement the change described in the task", "kind": "edit", "files": ["calc.py", "test_calc.py"]}, {"id": "test", "title": "Run the test suite in the sandbox and fix failures", "kind": "test", "files": ["test_calc.py"]}, {"id": "review", "title": "Hand the diff to the Reviewer", "kind": "review", "files": ["calc.py", "test_calc.py"]}]}}
+
+data: {"id": "15af7011-e1f1-427f-83ed-d2c927db7f38", "task_id": "cdf7717601c1", "seq": 5, "ts": 1796752940.2441583, "agent": "supervisor", "kind": "decision", "payload": {"status": "planned", "rounds": 0, "next": "coder"}}
+
+data: {"id": "aacb3915-21e3-4962-8199-cd6ddde4e95c", "task_id": "cdf7717601c1", "seq": 6, "ts": 1796752940.4398422, "agent": "coder", "kind": "agent_start", "payload": {"llm": "mock", "round": 1}}
+
+data: {"id": "c7866e63-8452-4b26-a124-a808612ea40c", "task_id": "cdf7717601c1", "seq": 7, "ts": 1796752948.2427108, "agent": "coder", "kind": "tool_call", "payload": {"tool": "run_tests", "args": {"path": null}, "returncode": 1}}
+
+data: {"id": "7d06939c-d21e-4baf-951a-b3413f3990bd", "task_id": "cdf7717601c1", "seq": 8, "ts": 1796752951.941706, "agent": "coder", "kind": "tool_call", "payload": {"tool": "run_tests", "args": {"path": "test_calc.py"}, "returncode": 0}}
+
+data: {"id": "e74a0428-bb22-464d-ba9c-401825df10bb", "task_id": "cdf7717601c1", "seq": 9, "ts": 1796752955.8733392, "agent": "coder", "kind": "tool_call", "payload": {"tool": "run_tests", "args": {"path": null}, "returncode": 0}}
+
+data: {"id": "862144fe-904d-472e-b690-a9b6d9ea06ad", "task_id": "cdf7717601c1", "seq": 10, "ts": 1796752959.7580616, "agent": "coder", "kind": "test_result", "payload": {"passed": true, "output_tail": ".                                                                        [100%]\n1 passed in 0.01s"}}
+
+data: {"id": "6a80a06f-44c2-4f53-8cb4-e7947e5a55f2", "task_id": "cdf7717601c1", "seq": 11, "ts": 1796752959.9367883, "agent": "coder", "kind": "agent_end", "payload": {"explanation": "Fixed calc.py::add by mutation: add: - -> + (line 2).", "test_passed": true, "diff_lines": 6}}
+
+data: {"id": "16043895-e8d0-4d45-b5ff-c8cf11a2843f", "task_id": "cdf7717601c1", "seq": 12, "ts": 1796752960.143075, "agent": "coder", "kind": "diff", "payload": {"diff": "--- a/calc.py\n+++ b/calc.py\n@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a - b\n+    return a + b\n"}}
+
+data: {"id": "1a953bbb-dbbc-43c1-b1ae-954626016d04", "task_id": "cdf7717601c1", "seq": 13, "ts": 1796752960.3370626, "agent": "supervisor", "kind": "decision", "payload": {"status": "coded", "rounds": 0, "next": "reviewer"}}
+
+data: {"id": "5b236550-840f-4f4b-9da8-e5921381b286", "task_id": "cdf7717601c1", "seq": 14, "ts": 1796752960.5370731, "agent": "reviewer", "kind": "agent_start", "payload": {"round": 1}}
+
+data: {"id": "f98ef584-26aa-4748-b5fa-290cd5ecb4c

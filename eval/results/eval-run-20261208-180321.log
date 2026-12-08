@@ -1,0 +1,16 @@
+llm_mode=mock tasks=12 stamp=20261208-180321
+[fix-add] (fix) ... PASS 8.37s rounds=0 attempts=1 status=approved
+[fix-average] (fix) ... PASS 21.03s rounds=0 attempts=1 status=approved
+[fix-find-max] (fix) ... PASS 9.7s rounds=0 attempts=1 status=approved
+[fix-count-vowels] (fix) ... PASS 10.06s rounds=0 attempts=1 status=approved
+[feat-clamp] (feature) ... PASS 6.31s rounds=0 attempts=1 status=approved
+[feat-is-prime] (feature) ... PASS 4.71s rounds=0 attempts=1 status=approved
+[feat-gcd] (feature) ... PASS 4.75s rounds=0 attempts=1 status=approved
+[feat-health-endpoint] (feature) ... PASS 6.82s rounds=0 attempts=1 status=approved
+[tests-calc] (tests) ... PASS 4.58s rounds=0 attempts=1 status=approved
+[tests-prime] (tests) ... PASS 4.01s rounds=0 attempts=1 status=approved
+[tests-stack] (tests) ... PASS 3.18s rounds=0 attempts=1 status=approved
+[tests-string] (tests) ... PASS 3.28s rounds=0 attempts=1 status=approved
+
+passed 12/12 = 100.0%  avg_rounds=0.0  avg_duration=7.23s  tokens=0
+results: /home/hatch/workspace/multi-agent-demo/eval/results/results-20261208-180321.json

@@ -1,0 +1,387 @@
+# Eval tasks for the multi-agent demo (12 tasks, 4 per category).
+#
+# Each task: the agent only sees `description` + `initial_files`.
+# `hidden_tests` are written into the workdir before the run (they are
+# the test standard the agent can run); `verify` is what the harness
+# checks afterwards. Nothing here contains the answer to the task --
+# the mock engine must derive its edits from the description, the
+# failing tests and the code itself.
+tasks:
+  # ---- fix: repair a bug so the hidden tests pass -----------------------
+  - id: fix-add
+    category: fix
+    title: "修复 add：返回了减法结果"
+    description: "calc.py 里的 add(a, b) 返回了 a - b，导致 add(2, 3) 得到 -1。修复它，让 add 返回两数之和。"
+    initial_files:
+      calc.py: |
+        """Simple calculator helpers."""
+
+
+        def add(a, b):
+            return a - b
+
+
+        def subtract(a, b):
+            return a - b
+    hidden_tests:
+      test_calc.py: |
+        from calc import add
+
+
+        def test_add_positive():
+            assert add(2, 3) == 5
+
+
+        def test_add_negative():
+            assert add(-1, 1) == 0
+
+
+        def test_add_zero():
+            assert add(0, 0) == 0
+    verify:
+      pytest: test_calc.py
+
+  - id: fix-average
+    category: fix
+    title: "修复 average：分母多算了 1"
+    description: "calc.py 里的 average(xs) 把总和除以了 len(xs) + 1，导致 average([1, 2, 3]) 得到 1.5 而不是 2.0。修复它。"
+    initial_files:
+      calc.py: |
+        """Simple calculator helpers."""
+
+
+        def average(xs):
+            return sum(xs) / (len(xs) + 1)
+    hidden_tests:
+      test_calc.py: |
+        from calc import average
+
+
+        def test_average_basic():
+            assert average([1, 2, 3]) == 2.0
+
+
+        def test_average_single():
+            assert average([10]) == 10.0
+
+
+        def test_average_even():
+            assert average([2, 4]) == 3.0
+    verify:
+      pytest: test_calc.py
+
+  - id: fix-find-max
+    category: fix
+    title: "修复 find_max：返回了最小值"
+    description: "calc.py 里的 find_max(xs) 返回的是最小值而不是最大值，例如 find_max([1, 5, 3]) 得到 1。修复比较逻辑。"
+    initial_files:
+      calc.py: |
+        """Simple calculator helpers."""
+
+
+        def find_max(xs):
+            best = xs[0]
+            for x in xs[1:]:
+                if x < best:
+                    best = x
+            return best
+    hidden_tests:
+      test_calc.py: |
+        from calc import find_max
+
+
+        def test_max_basic():
+            assert find_max([1, 5, 3]) == 5
+
+
+        def test_max_negative():
+            assert find_max([-2, -1, -5]) == -1
+
+
+        def test_max_single():
+            assert find_max([7]) == 7
+    verify:
+      pytest: test_calc.py
+
+  - id: fix-count-vowels
+    category: fix
+    title: "修复 count_vowels：漏数最后一个字符"
+    description: "text.py 里的 count_vowels(s) 漏数了字符串的最后一个字符，例如 count_vowels('aeiou') 得到 4 而不是 5。修复循环边界。"
+    initial_files:
+      text.py: |
+        """Text helpers."""
+
+
+        def count_vowels(s):
+            vowels = "aeiouAEIOU"
+            count = 0
+            for i in range(len(s) - 1):
+                if s[i] in vowels:
+                    count += 1
+            return count
+    hidden_tests:
+      test_text.py: |
+        from text import count_vowels
+
+
+        def test_all_vowels():
+            assert count_vowels("aeiou") == 5
+
+
+        def test_mixed():
+            assert count_vowels("hello") == 2
+
+
+        def test_no_vowels():
+            assert count_vowels("bcd") == 0
+    verify:
+      pytest: test_text.py
+
+  # ---- feature: add a new function / endpoint ---------------------------
+  - id: feat-clamp
+    category: feature
+    title: "添加 clamp(x, lo, hi)"
+    description: "给 calc.py 添加一个函数 clamp(x, lo, hi)，把 x 限制在 [lo, hi] 区间内：小于 lo 返回 lo，大于 hi 返回 hi，否则返回 x。"
+    initial_files:
+      calc.py: |
+        """Simple calculator helpers."""
+
+
+        def add(a, b):
+            return a + b
+
+
+        def subtract(a, b):
+            return a - b
+    hidden_tests:
+      test_calc.py: |
+        from calc import clamp
+
+
+        def test_clamp_inside():
+            assert clamp(5, 0, 10) == 5
+
+
+        def test_clamp_below():
+            assert clamp(-3, 0, 10) == 0
+
+
+        def test_clamp_above():
+            assert clamp(15, 0, 10) == 10
+
+
+        def test_clamp_degenerate():
+            assert clamp(5, 5, 5) == 5
+    verify:
+      pytest: test_calc.py
+
+  - id: feat-is-prime
+    category: feature
+    title: "添加 is_prime(n)"
+    description: "给 primes.py 添加一个函数 is_prime(n)，判断 n 是不是质数：小于 2 返回 False，否则只有 1 和自身能整除时返回 True。"
+    initial_files:
+      primes.py: |
+        """Prime number helpers."""
+    hidden_tests:
+      test_primes.py: |
+        from primes import is_prime
+
+
+        def test_prime_small():
+            assert is_prime(2) is True
+
+
+        def test_prime_composite():
+            assert is_prime(4) is False
+
+
+        def test_prime_large():
+            assert is_prime(17) is True
+
+
+        def test_prime_one():
+            assert is_prime(1) is False
+
+
+        def test_prime_zero():
+            assert is_prime(0) is False
+    verify:
+      pytest: test_primes.py
+
+  - id: feat-gcd
+    category: feature
+    title: "添加 gcd(a, b)"
+    description: "给 mathx.py 添加一个函数 gcd(a, b)，返回 a 和 b 的最大公约数，例如 gcd(12, 8) 是 4。"
+    initial_files:
+      mathx.py: |
+        """Math helpers."""
+    hidden_tests:
+      test_mathx.py: |
+        from mathx import gcd
+
+
+        def test_gcd_basic():
+            assert gcd(12, 8) == 4
+
+
+        def test_gcd_coprime():
+            assert gcd(7, 5) == 1
+
+
+        def test_gcd_zero():
+            assert gcd(0, 5) == 5
+
+
+        def test_gcd_larger():
+            assert gcd(18, 24) == 6
+    verify:
+      pytest: test_mathx.py
+
+  - id: feat-health-endpoint
+    category: feature
+    title: "添加 GET /health 接口"
+    description: "给 service.py 的 FastAPI 应用添加一个 GET /health 接口，返回 JSON {\"status\": \"ok\"}，状态码 200。"
+    initial_files:
+      service.py: |
+        """Tiny FastAPI service."""
+
+        from fastapi import FastAPI
+
+        app = FastAPI()
+
+
+        @app.get("/")
+        def root():
+            return {"hello": "world"}
+    hidden_tests:
+      test_service.py: |
+        from fastapi.testclient import TestClient
+
+        from service import app
+
+        client = TestClient(app)
+
+
+        def test_health():
+            r = client.get("/health")
+            assert r.status_code == 200
+            assert r.json() == {"status": "ok"}
+    verify:
+      pytest: test_service.py
+
+  # ---- tests: write a pytest file from the examples in the task ---------
+  - id: tests-calc
+    category: tests
+    title: "为 add/subtract 写测试"
+    description: |
+      为 calc.py 的 add 和 subtract 写测试，保存到 test_generated.py，覆盖以下用例：
+      Examples:
+      - add(2, 3) == 5
+      - add(-1, 1) == 0
+      - subtract(5, 3) == 2
+      - subtract(0, 5) == -5
+    initial_files:
+      calc.py: |
+        """Simple calculator helpers."""
+
+
+        def add(a, b):
+            return a + b
+
+
+        def subtract(a, b):
+            return a - b
+    verify:
+      pytest: test_generated.py
+      min_tests: 4
+
+  - id: tests-prime
+    category: tests
+    title: "为 is_prime 写测试"
+    description: |
+      为 primes.py 的 is_prime 写测试，保存到 test_generated.py，覆盖以下用例：
+      Examples:
+      - is_prime(2) is True
+      - is_prime(4) is False
+      - is_prime(17) is True
+      - is_prime(1) is False
+    initial_files:
+      primes.py: |
+        """Prime number helpers."""
+
+
+        def is_prime(n):
+            if n < 2:
+                return False
+            i = 2
+            while i * i <= n:
+                if n % i == 0:
+                    return False
+                i += 1
+            return True
+    verify:
+      pytest: test_generated.py
+      min_tests: 4
+
+  - id: tests-stack
+    category: tests
+    title: "为 Stack 类写测试"
+    description: |
+      为 stack.py 的 Stack 类写测试，保存到 test_generated.py，覆盖以下用例：
+      Examples:
+      - s = Stack(); s.push(1); s.pop() == 1
+      - s = Stack(); s.push(1); s.push(2); s.pop() == 2
+      - s = Stack(); s.push(3); s.peek() == 3
+      - s = Stack(); s.is_empty() is True
+      - s = Stack(); s.push(1); s.is_empty() is False
+    initial_files:
+      stack.py: |
+        """A minimal stack."""
+
+
+        class Stack:
+            def __init__(self):
+                self._items = []
+
+            def push(self, item):
+                self._items.append(item)
+
+            def pop(self):
+                return self._items.pop()
+
+            def peek(self):
+                return self._items[-1]
+
+            def is_empty(self):
+                return len(self._items) == 0
+
+            def size(self):
+                return len(self._items)
+    verify:
+      pytest: test_generated.py
+      min_tests: 5
+
+  - id: tests-string
+    category: tests
+    title: "为 reverse_string/is_palindrome 写测试"
+    description: |
+      为 strings.py 的 reverse_string 和 is_palindrome 写测试，保存到 test_generated.py，覆盖以下用例：
+      Examples:
+      - reverse_string("abc") == "cba"
+      - reverse_string("") == ""
+      - is_palindrome("racecar") is True
+      - is_palindrome("hello") is False
+    initial_files:
+      strings.py: |
+        """String helpers."""
+
+
+        def reverse_string(s):
+            return s[::-1]
+
+
+        def is_palindrome(s):
+            return s == s[::-1]
+    verify:
+      pytest: test_generated.py
+      min_tests: 4

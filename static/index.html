@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>multi-agent-demo · 执行过程</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+  textarea, input { width: 100%; box-sizing: border-box; margin: .3rem 0; font: inherit; }
+  button { padding: .5rem 1rem; font: inherit; cursor: pointer; }
+  #log { white-space: pre-wrap; background: #111; color: #ddd; padding: 1rem; border-radius: 8px; min-height: 200px; }
+  .ev { margin: .2rem 0; }
+  .agent { color: #8ab4ff; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>多智能体协作开发助手 · demo</h1>
+<p>后端：FastAPI + LangGraph（Supervisor → Planner → Coder → Reviewer → 人工审批）。事件流经 SSE 实时推送。</p>
+
+<h3>新建任务</h3>
+<textarea id="desc" rows="3">calc.py 里的 add(a, b) 返回了 a - b，导致 add(2, 3) 得到 -1。修复它，让 add 返回两数之和。</textarea>
+<input id="files" value='{"calc.py": "def add(a, b):\n    return a - b\n", "test_calc.py": "from calc import add\n\n\ndef test_add():\n    assert add(2, 3) == 5\n"}' />
+<label><input type="checkbox" id="auto"> 自动审批（跳过人工审批中断）</label><br>
+<button onclick="createTask()">提交任务</button>
+<button onclick="approve()">批准合并</button>
+<span id="taskId"></span>
+
+<h3>执行过程（SSE）</h3>
+<div id="log"></div>
+
+<script>
+let taskId = null, es = null;
+const log = document.getElementById('log');
+function line(html) { const d = document.createElement('div'); d.className = 'ev'; d.innerHTML = html; log.appendChild(d); }
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+async function createTask() {
+  const res = await fetch('/v1/tasks', { method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ description: document.getElementById('desc').value,
+      files: JSON.parse(document.getElementById('files').value || '{}'),
+      auto_approve: document.getElementById('auto').checked }) });
+  const data = await res.json();
+  taskId = data.task_id;
+  document.getElementById('taskId').textContent = 'task: ' + taskId;
+  log.innerHTML = '';
+  if (es) es.close();
+  es = new EventSource(`/v1/tasks/${taskId}/events`);
+  es.onmessage = (e) => {
+    const ev = JSON.parse(e.data);
+    line(`<span class="agent">[${ev.agent}] ${ev.kind}</span> ${esc(JSON.stringify(ev.payload).slice(0, 500))}`);
+  };
+}
+async function approve() {
+  if (!taskId) return;
+  await fetch(`/v1/tasks/${taskId}/approve`, { method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ decision: 'approved' }) });
+}
+</script>
+</body>
+</html>
